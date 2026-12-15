@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mood finder | Scentea</title>
+<meta name="description" content="Four quick questions and you know if ZEN or FLOW fits you, or both.">
+<link rel="icon" href="assets/logo-dark.png?v=2">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+  :root {
+    --pink: #E8D9EA;
+    --pink-soft: #F3EAF3;
+    --bordeaux: #742F38;
+    --bordeaux-dark: #5C242C;
+    --ink: #3E2328;
+    --ink-soft: #7A5A60;
+    --cream: #FAF6EE;
+    --line: #E4D6DB;
+    --sans: "Outfit", system-ui, -apple-system, sans-serif;
+    --ease: cubic-bezier(.22,.61,.36,1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { min-height: 100vh; display: flex; flex-direction: column; background: var(--pink-soft); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  img { display: block; max-width: 100%; height: auto; }
+  button { font: inherit; color: inherit; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--bordeaux); outline-offset: 3px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 50px; padding: 0 28px; border: 0; border-radius: 4px; cursor: pointer;
+    background: var(--bordeaux); color: var(--cream);
+    font-size: 14px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; text-decoration: none;
+    transition: background .2s var(--ease);
+  }
+  .btn:hover { background: var(--bordeaux-dark); }
+
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 18px clamp(20px, 5vw, 64px); background: var(--pink);
+  }
+  .top__logo img { width: 128px; }
+  .top a.back { font-size: 14px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--bordeaux); text-decoration: none; }
+  .top a.back:hover { text-decoration: underline; text-underline-offset: 6px; }
+
+  main { flex: 1; display: grid; place-items: start center; padding: clamp(40px, 7vw, 96px) 20px clamp(56px, 8vw, 110px); }
+  .finder { width: min(720px, 100%); }
+
+  /* Progress */
+  .progress { display: flex; align-items: center; gap: 16px; font-size: 14px; color: var(--ink-soft); }
+  .progress__bar { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .progress__fill { height: 100%; width: 25%; background: var(--bordeaux); transition: width .45s var(--ease); }
+
+  /* Questions */
+  .step { margin-top: 36px; animation: in .45s var(--ease) both; }
+  @keyframes in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .step h1, .result h1 {
+    font-weight: 700; letter-spacing: -.02em; line-height: 1.05; color: var(--bordeaux);
+    font-size: clamp(34px, 5vw, 56px);
+  }
+  .step h1:focus, .result h1:focus { outline: none; }
+  .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 32px; }
+  .answer {
+    min-height: 88px; padding: 18px 22px; text-align: left; cursor: pointer;
+    border: 1.5px solid var(--line); border-radius: 6px; background: #fff;
+    font-size: 19px; font-weight: 600; color: var(--ink);
+    transition: border-color .15s var(--ease), background .15s var(--ease), transform .15s var(--ease);
+  }
+  .answer small { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; color: var(--ink-soft); }
+  .answer:hover { border-color: var(--bordeaux); background: var(--pink); }
+  .answer:active { transform: scale(.98); }
+  .back-step {
+    margin-top: 28px; border: 0; background: none; cursor: pointer;
+    font-size: 15px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 4px;
+  }
+  .back-step:hover { color: var(--bordeaux); }
+
+  /* Result */
+  .result { margin-top: 36px; animation: in .5s var(--ease) both; }
+  .result__label { font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+  .result h1 { margin-top: 10px; }
+  .result__card {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(20px, 4vw, 44px);
+    margin-top: 28px; padding: clamp(22px, 4vw, 40px); border-radius: 6px; background: #fff;
+  }
+  .result__cans { display: flex; justify-content: center; }
+  .result__cans img { height: clamp(220px, 32vw, 320px); width: auto; mix-blend-mode: multiply; }
+  .result__cans img + img { margin-left: -14%; }
+  .result__text { font-size: 18px; line-height: 1.55; }
+  .result__text strong { color: var(--bordeaux); }
+  .result__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 26px; }
+  .result__actions a.link { font-size: 15px; color: var(--bordeaux); text-underline-offset: 4px; }
+  .restart { margin-top: 28px; }
+
+  footer { background: var(--bordeaux); color: var(--cream); padding: 36px 20px; text-align: center; font-size: 13px; letter-spacing: .03em; }
+  footer a { color: inherit; text-underline-offset: 3px; }
+
+  @media (max-width: 640px) {
+    .answers { grid-template-columns: 1fr; }
+    .answer { min-height: 68px; font-size: 18px; }
+    .result__card { grid-template-columns: 1fr; text-align: left; }
+    .result__cans img { height: 240px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="top">
+    <a class="top__logo" href="./"><img src="assets/logo-bordeaux.png" alt="Scentea" width="803" height="344"></a>
+    <a class="back" href="./#flavours">Back</a>
+  </header>
+
+  <main>
+    <div class="finder" id="finder" aria-live="polite">
+      <div class="progress" id="progress">
+        <span id="progress-text">Question 1 of 4</span>
+        <div class="progress__bar" aria-hidden="true"><div class="progress__fill" id="progress-fill"></div></div>
+      </div>
+      <div id="stage"></div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; <span id="year"></span> Scentea &middot; <a href="impressum.html">Impressum</a> &middot; <a href="datenschutz.html">Datenschutz</a></p>
+  </footer>
+
+<script>
+  // Four questions from the old Shopify mood finder, same scoring:
+  // each answer adds points to ZEN and/or FLOW; "rather without caffeine" rules FLOW out.
+  const QUESTIONS = [
+    { q: "When do you usually reach for a cold drink?", a: [
+      { t: "Morning", s: "Coffee&rsquo;s cooler cousin", zen: 0, flow: 1 },
+      { t: "Afternoon", s: "The 3 pm slump", zen: 0, flow: 1 },
+      { t: "Evening", s: "Sofa time", zen: 1, flow: 0 },
+      { t: "After a workout", s: "Pilates, padel, a long walk", zen: 0, flow: 0 } ] },
+    { q: "What does today need?", a: [
+      { t: "Slowing down", s: "Deep breath, phone away", zen: 1, flow: 0 },
+      { t: "Getting stuff done", s: "To-do list, here I come", zen: 0, flow: 1 },
+      { t: "Honestly? Both.", s: "Depends on the hour", zen: 1, flow: 1 } ] },
+    { q: "Caffeine?", a: [
+      { t: "Yes, please", s: "Keep it coming", zen: 0, flow: 1 },
+      { t: "I&rsquo;d rather not", s: "My sleep says thanks", zen: 1, flow: 0, noFlow: true },
+      { t: "Don&rsquo;t care", s: "Surprise me", zen: 0, flow: 0 } ] },
+    { q: "Which scent pulls you in?", a: [
+      { t: "Lavender", s: "Soft and floral", zen: 1, flow: 0 },
+      { t: "Citrus", s: "Fresh and bright", zen: 0, flow: 1 },
+      { t: "Both, obviously", s: "Why choose", zen: 1, flow: 1 } ] }
+  ];
+
+  const RESULTS = {
+    zen: {
+      title: "You&rsquo;re ZEN.", cans: ["zen"], join: "Zen",
+      text: "<strong>Rooibos &amp; chamomile</strong>, caffeine-free and zero sugar, with a <strong>lavender</strong> scent clip on top. For the moments you want to slow down."
+    },
+    flow: {
+      title: "You&rsquo;re FLOW.", cans: ["flow"], join: "Flow",
+      text: "<strong>Black tea, passion fruit &amp; lemon balm</strong>, with caffeine and L-theanine, zero sugar, and a <strong>citrus</strong> scent clip on top. For your focus sessions."
+    },
+    both: {
+      title: "Commitment issues? Same.", cans: ["zen", "flow"], join: "Both",
+      text: "A bit ZEN, a bit FLOW. Get <strong>7 of each</strong> and pick your mood can by can."
+    }
+  };
+
+  const stage = document.getElementById("stage");
+  const progress = document.getElementById("progress");
+  const progressText = document.getElementById("progress-text");
+  const progressFill = document.getElementById("progress-fill");
+  const picks = [];
+
+  function showQuestion(i, focus = true) {
+    const { q, a } = QUESTIONS[i];
+    progress.hidden = false;
+    progressText.textContent = `Question ${i + 1} of ${QUESTIONS.length}`;
+    progressFill.style.width = `${((i + 1) / QUESTIONS.length) * 100}%`;
+    stage.innerHTML = `
+      <section class="step">
+        <h1 tabindex="-1">${q}</h1>
+        <div class="answers">
+          ${a.map((x, j) => `<button class="answer" type="button" data-j="${j}">${x.t}<small>${x.s}</small></button>`).join("")}
+        </div>
+        ${i > 0 ? `<button class="back-step" type="button" data-back>Back</button>` : ""}
+      </section>`;
+    stage.querySelectorAll(".answer").forEach(b => b.addEventListener("click", () => {
+      picks[i] = a[+b.dataset.j];
+      i + 1 < QUESTIONS.length ? showQuestion(i + 1) : showResult();
+    }));
+    const back = stage.querySelector("[data-back]");
+    if (back) back.addEventListener("click", () => showQuestion(i - 1));
+    if (focus) stage.querySelector("h1").focus();
+  }
+
+  function showResult() {
+    const zen = picks.reduce((n, p) => n + p.zen, 0);
+    const flow = picks.reduce((n, p) => n + p.flow, 0);
+    const key = picks.some(p => p.noFlow) || zen > flow ? "zen" : flow > zen ? "flow" : "both";
+    const r = RESULTS[key];
+    progress.hidden = true;
+    stage.innerHTML = `
+      <section class="result">
+        <p class="result__label">Your match</p>
+        <h1 tabindex="-1">${r.title}</h1>
+        <div class="result__card">
+          <div class="result__cans">${r.cans.map(c => `<img src="assets/img/can-${c}.webp?v=3" width="582" height="1000" alt="Scentea ${c.toUpperCase()} can">`).join("")}</div>
+          <div>
+            <p class="result__text">${r.text}</p>
+            <div class="result__actions">
+              <a class="btn" href="./?join=${r.join}">Get early access</a>
+              <a class="link" href="./#shop">See it in the shop</a>
+            </div>
+          </div>
+        </div>
+        <button class="back-step restart" type="button" data-restart>Start over</button>
+      </section>`;
+    stage.querySelector("[data-restart]").addEventListener("click", () => { picks.length = 0; showQuestion(0); });
+    stage.querySelector("h1").focus();
+  }
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+  showQuestion(0, false);
+</script>
+</body>
+</html>

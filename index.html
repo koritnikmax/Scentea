@@ -451,11 +451,11 @@
   // Brevo subscription form URL: the action="..." address from the form's embed code in Brevo.
   const BREVO_FORM_URL = "https://54065848.sibforms.com/serve/MUIFAEgmt7qzDo4sq_suSrTTF-kLNY4bVewZmfbjKu9kfeSD7d2UVMVyrQi4lJ18pRd7B7CLyMNQ_-s3_4IzgCN5VR-BGHPO8sPLhjE2vuFgExJpLoDQPvH70g6WyZk509ExmxUUP0dQ9clcQvBxAUJFzcCq4GHUidhoN1akiEgeGW8A8uecMPkKw6JPA1PtiND8oLSkPw_gWHwqmw==";
 
-  // ---- Products: prices from website/docs/brief.md (8 cans 14.99, 14 cans 24.99, deposit 0.25 per can) ----
+  // ---- Products: 8 cans 19.99, 14 cans 29.99 (Max, Dec 2026), deposit 0.25 per can ----
   const DELIVERY = 4.90, DEPOSIT = 0.25, LITRES_PER_CAN = 0.33;
   const SIZES = {
-    week:  { label: "1 Week",  cans: 8,  price: 14.99 },
-    weeks: { label: "2 Weeks", cans: 14, price: 24.99 }
+    week:  { label: "1 Week",  cans: 8,  price: 19.99 },
+    weeks: { label: "2 Weeks", cans: 14, price: 29.99 }
   };
   const PRODUCTS = [
     { id: "zen", mood: "Zen", name: "ZEN", tag: "Rooibos &amp; chamomile &middot; scent: lavender",
@@ -468,7 +468,7 @@
       desc: "Black tea with passion fruit and lemon balm, zero sugar, with caffeine. Its clip-on smells of citrus.",
       cans: ["flow"], scene: "flow-passionfruit.jpg", pos: "50% 50%", sceneAlt: "between passion fruits", sizes: ["week", "weeks"], size: "weeks" }
   ];
-  // Round in cents so 24.99 / 14 shows as 1.79, not 1.78
+  // Round in cents so the per-can price never rounds down a cent too far
   const eur = n => "\u20AC" + (Math.round(n * 100 + 1e-6) / 100).toFixed(2);
   const perUnit = (price, units) => Math.round(Math.round(price * 100) / units) / 100;
 
